@@ -1,0 +1,32 @@
+name: weather-dashboard
+
+on:
+  schedule:
+    - cron: "5 * * * *"  # hourly, 5 min past the hour (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install fonts and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install --quiet pillow
+      - name: Generate weather.png
+        env:
+          LAT: ${{ secrets.LAT }}
+          LON: ${{ secrets.LON }}
+        run: python3 generate.py
+      - name: Commit updated image
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "actions@github.com"
+          git add weather.png
+          git diff --cached --quiet || git commit -m "Update weather dashboard"
+          git push
