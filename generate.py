@@ -130,7 +130,7 @@ text(392, 300, "강수확률", 17, GRAY)
 text(776, 300, f"{today['pop']:.0f}%", 20, BLUE, anchor="ra")
 
 d.rectangle([24, 336, 776, 370], fill=BLACK)
-text(400, 341, verdict, 22, YELLOW, True, anchor="ma")
+text(400, 337, verdict, 22, YELLOW, True, anchor="ma")
 
 x0, cw = 24, (776-24)/7
 for i, day in enumerate(week):
