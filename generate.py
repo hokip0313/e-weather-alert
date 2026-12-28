@@ -95,7 +95,11 @@ def icon(kind, cx, cy, s=1.0):
             text(cx+dx*s, cy+20*s, "*", 22, BLUE, True, anchor="ma")
     else: cloud(cx, cy, 0.95*s)
 
-text(24, 14, now.strftime("%m/%d %H:%M 기준"), 18, GRAY)
+# Stamp the next :00/:30 boundary, when the device will display this image.
+from datetime import timedelta
+stamp = now.replace(second=0, microsecond=0)
+stamp += timedelta(minutes=(30 - stamp.minute % 30) % 30 or 30) if stamp.minute % 30 or now.second else timedelta(0)
+text(24, 14, stamp.strftime("%m/%d %H:%M 기준"), 18, GRAY)
 d.line([24, 48, 776, 48], fill=BLACK, width=2)
 
 # yesterday
