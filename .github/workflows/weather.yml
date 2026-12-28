@@ -2,7 +2,7 @@ name: weather-dashboard
 
 on:
   schedule:
-    - cron: "5,25,45 * * * *"  # every 20 min attempt (UTC); GitHub often delays/skips
+    - cron: "20,50 * * * *"  # attempt 10 min before device fetch at :00/:30 KST (UTC minutes same)
   workflow_dispatch:
 
 permissions:
