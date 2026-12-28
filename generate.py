@@ -95,7 +95,7 @@ def icon(kind, cx, cy, s=1.0):
             text(cx+dx*s, cy+20*s, "*", 22, BLUE, True, anchor="ma")
     else: cloud(cx, cy, 0.95*s)
 
-text(24, 14, now.strftime("%m/%d %H:%M 확인"), 18, GRAY)
+text(24, 14, now.strftime("%m/%d %H:%M 기준"), 18, GRAY)
 text(776, 14, REGION, 18, GRAY, anchor="ra")
 d.line([24, 48, 776, 48], fill=BLACK, width=2)
 
