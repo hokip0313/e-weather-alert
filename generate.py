@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import os
 LAT, LON = float(os.environ["LAT"]), float(os.environ["LON"])
-REGION = "현재 위치"
+REGION = ""
 OUT = "weather.png"
 
 url = (
