@@ -20,7 +20,7 @@ url = (
     f"?latitude={LAT}&longitude={LON}"
     "&current=temperature_2m,weather_code"
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
-    "precipitation_probability_max,precipitation_sum"
+    "precipitation_probability_max,precipitation_sum,wind_gusts_10m_max"
     "&past_days=1&forecast_days=8&timezone=Asia%2FSeoul"
 )
 with urllib.request.urlopen(url, timeout=20) as r:
@@ -47,20 +47,29 @@ for i, dstr in enumerate(daily["time"]):
                      hi=round(daily["temperature_2m_max"][i]),
                      lo=round(daily["temperature_2m_min"][i]),
                      pop=daily["precipitation_probability_max"][i] or 0,
-                     rain=daily["precipitation_sum"][i] or 0))
+                     rain=daily["precipitation_sum"][i] or 0,
+                     gust=daily["wind_gusts_10m_max"][i] or 0))
 yday, today, week = days[0], days[1], days[2:9]
 WD = "월화수목금토일"
 
 diff = today["lo"] - yday["lo"]
-if today["lo"] <= -10: cloth = "패딩 + 목도리 + 장갑"
-elif today["lo"] <= -5: cloth = "두꺼운 외투 + 목도리"
-elif today["lo"] <= 0: cloth = "겨울 외투"
-elif today["lo"] <= 8: cloth = "코트나 두꺼운 겉옷"
-elif today["lo"] <= 15: cloth = "가벼운 겉옷"
-else: cloth = "반팔도 가능"
-if today["pop"] >= 50: cloth += " · 우산 챙기기"
+if today["lo"] <= -12: alert = "겨울잠 자던 곰도 일어날 추위!"
+elif today["hi"] >= 33: alert = "아이스크림이 3초 컷인 더위!"
+elif today["kind"] == "snow" and today["rain"] >= 5: alert = "눈사람 공장 풀가동 중!"
+elif today["rain"] >= 30: alert = "하늘에 구멍 났나 봐요!"
+elif today["gust"] >= 14: alert = "머리 모양은 포기하는 날!"
+elif today["pop"] >= 70: alert = ("눈이 펑펑, 발자국 남기기 좋은 날!" if today["kind"] == "snow" else "우산 없으면 샤워 확정!")
+elif today["label"] == "안개": alert = "앞이 안 보여요, 거북이 운전!"
+else:
+    cheers = ["오늘도 힘내요, 곰처럼 우직하게!", "좋은 하루, 커피 한 잔의 여유!",
+              "따뜻한 차 한 잔 어때요?", "무리하지 말고 천천히, 거북이처럼!",
+              "오늘도 수고 많으세요, 토닥토닥!", "기분 좋은 하루, 콧노래 장전!",
+              "작은 행복이 숨어 있는 하루!", "하늘도 응원하는 하루예요!",
+              "오늘의 운세: 대체로 맑음!", "맛있는 거 먹고 힘내기!", "개가튼 하루 오늘도 아자핑!"]
+    import random
+    alert = random.choice(cheers)
 verdict = (f"어제보다 최저 {diff:+d}° " + ("더 추움" if diff < 0 else "더 따뜻함" if diff > 0 else "비슷함")
-           + f" · {cloth}")
+           + f" · {alert}")
 
 W, H = 800, 480
 WHITE = (255, 255, 255); BLACK = (0, 0, 0); RED = (200, 0, 0)
@@ -111,22 +120,22 @@ text(24, 195, "최고", 17, GRAY); text(200, 195, "최저", 17, GRAY)
 text(24, 218, f"{yday['hi']}°", 62, RED, True)
 text(200, 218, f"{yday['lo']}°", 62, BLUE, True)
 text(24, 300, "강수량", 17, GRAY)
-text(330, 300, f"{yday['rain']:.0f}mm" if yday["rain"] else "--mm", 20, BLUE, anchor="ra")
+text(362, 300, f"{yday['rain']:.0f}mm" if yday["rain"] else "--mm", 20, BLUE, anchor="ra")
 
-d.line([368, 62, 368, 335], fill=BLACK, width=2)
+d.line([400, 62, 400, 335], fill=BLACK, width=2)
 
 # today
-d.rectangle([392, 60, 452, 96], fill=YELLOW)
-text(422, 65, "오늘", 26, BLACK, True, anchor="ma")
-text(464, 72, f"{today['date']:%m/%d} {WD[today['date'].weekday()]}", 19, GRAY)
+d.rectangle([424, 66, 484, 102], fill=YELLOW)
+text(454, 71, "오늘", 26, BLACK, True, anchor="ma")
+text(496, 72, f"{today['date']:%m/%d} {WD[today['date'].weekday()]}", 19, GRAY)
 text(776, 62, f"현재 {round(cur['temperature_2m'])}°", 24, BLACK, True, anchor="ra")
 text(776, 94, desc(cur["weather_code"])[0], 19, GRAY, anchor="ra")
-icon(today["kind"], 440, 145)
-text(490, 122, today["label"], 28, BLACK, True)
-text(392, 195, "최고", 17, GRAY); text(600, 195, "최저", 17, GRAY)
-text(392, 218, f"{today['hi']}°", 62, RED, True)
-text(600, 218, f"{today['lo']}°", 62, BLUE, True)
-text(392, 300, "강수확률", 17, GRAY)
+icon(today["kind"], 472, 145)
+text(522, 122, today["label"], 28, BLACK, True)
+text(424, 195, "최고", 17, GRAY); text(632, 195, "최저", 17, GRAY)
+text(424, 218, f"{today['hi']}°", 62, RED, True)
+text(632, 218, f"{today['lo']}°", 62, BLUE, True)
+text(424, 300, "강수확률", 17, GRAY)
 text(776, 300, f"{today['pop']:.0f}%", 20, BLUE, anchor="ra")
 
 d.rectangle([24, 336, 776, 370], fill=BLACK)
